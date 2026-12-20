@@ -28,6 +28,9 @@ func readEntry(index uint) (start, end uint64, asn uint32) {
 // AsnForIPv6 returns the AS number for the given IPv6 address.
 // If no mapping exists for the given network, this function will return a zero ASN number.
 func AsnForIPv6(ip net.IP) (asn uint32) {
+	if ip.To4() != nil {
+		return 0
+	}
 	ip = ip.To16()
 	if ip == nil {
 		return
@@ -78,6 +81,9 @@ type backwardCompat struct{}
 // If no mapping exists for the given IP, this function will
 // return an empty ASN and a nil error.
 func (backwardCompat) AsnForIPv6(ip net.IP) (string, error) {
+	if ip.To4() != nil {
+		return "", errors.New("ONLY IPv6 addresses supported")
+	}
 	ip = ip.To16()
 	if ip == nil {
 		return "", errors.New("ONLY IPv6 addresses supported")

@@ -51,3 +51,17 @@ func BenchmarkAsnForIPv6(b *testing.B) {
 	}
 	leak = doNotOptimize
 }
+
+func TestAsnRejectsIPv4(t *testing.T) {
+	ipv4s := []net.IP{
+		net.ParseIP("8.8.8.8"),
+		net.IPv4(1, 1, 1, 1),
+		net.ParseIP("::ffff:8.8.8.8"),
+	}
+	for _, ip := range ipv4s {
+		asn, err := Store.AsnForIPv6(ip)
+		require.Error(t, err, "expected error for IPv4 address %v", ip)
+		require.Empty(t, asn)
+		require.Zero(t, AsnForIPv6(ip))
+	}
+}
